@@ -16,6 +16,8 @@ async def on_ready():
     print("syncing")
     bot.tree.copy_global_to(guild=GUILD)
     synced = await bot.tree.sync(guild=GUILD)
+    bot.tree.clear_commands(guild=None)
+    await bot.tree.sync()
     print(f"synced {len(synced)} commands")
     print(f"logged in as {bot.user}")
 
@@ -23,6 +25,7 @@ async def on_ready():
 async def setup_hook():
     for file in os.listdir("plugins"):
         if file.endswith(".py"):
-          await bot.load_extension(f"plugins.{file[:-3]}")  
+          await bot.load_extension(f"plugins.{file[:-3]}")
+          print(f"Loaded plugins.{file}")  
 
 bot.run(token)
