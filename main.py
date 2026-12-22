@@ -14,7 +14,7 @@ async def on_ready():
     print(f"logged in as {bot.user}")
 
 @bot.tree.command(name="ping",description="checking ping")
-async def ping(self, interaction:discord.Interaction):
+async def ping(interaction:discord.Interaction):
     await interaction.response.send_message(f"pong, ping is {bot.latency}")
 
 bot.run(token)
