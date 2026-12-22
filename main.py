@@ -19,10 +19,10 @@ async def on_ready():
     print(f"synced {len(synced)} commands")
     print(f"logged in as {bot.user}")
 
-@bot.tree.command(name="ping",description="checking ping")
-async def ping(interaction:discord.Interaction):
-    await interaction.response.send_message(f"pong, ping is {bot.latency*1000}")
-
-
+@bot.event
+async def setup_hook():
+    for file in os.listdir("plugins"):
+        if file.endswith(".py"):
+          await bot.load_extension(f"plugins.{file[:-3]}")  
 
 bot.run(token)
