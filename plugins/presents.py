@@ -2,6 +2,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 import os
+import db
 
 class CatchView(discord.ui.View):
     def __init__(self):
@@ -13,6 +14,7 @@ class CatchView(discord.ui.View):
         if self.caught == False:
             self.caught = True
             button.disabled = True
+            db.add_score(interaction.user.id, 1)
             await interaction.response.edit_message(content=f"Caught by {interaction.user.mention}!", view=self)
          
         else:
@@ -48,6 +50,12 @@ class Presents(commands.Cog):
     @drop.before_loop
     async def before_drop(self):
         await self.bot.wait_until_ready()
+    
+    @app_commands.command(name="leaderboard",description="shows the leaderboard")
+    async def leaderboard(self, interaction:discord.Interaction):
+        embed = discord.Embed(title="🏆 LeaderBoard", description=db.top_10(), color=discord.Color.gold())
+        embed.set_footer(text="Catch presents and climb the leaderboard")
+        await interaction.response.send_message(embed=embed)
 
 
 

@@ -37,13 +37,7 @@ def top_10() -> str:
         return "No scores recorded yet."
 
     lines = [
-        f"{rank}. {user_id} - {score}"
+        f"{rank}. <@{user_id}> - {score}"
         for rank, (user_id, score) in enumerate(top_users, start=1)
     ]
     return "\n".join(lines)
-
-if __name__ == "__main__":
-    add_score(111, 1)
-    add_score(222, 3)
-    add_score(111, 5)
-    print(get_top_10())
