@@ -9,6 +9,14 @@ with sqlite3.connect("scores.db") as con:
             score INTEGER NOT NULL DEFAULT 0
         )
     """)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS items (
+            user_id INTEGER NOT NULL,
+            item VARCHAR(80) NOT NULL,
+            quantity INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (user_id, item)
+        )
+    """)
 def add_score(user_id: int, points: int):
  try:
     with sqlite3.connect("scores.db") as con:
@@ -42,7 +50,7 @@ def top_10() -> str:
     ]
     return "\n".join(lines)
 
-def fetch(user_id):
+def fetch_score(user_id):
     with closing(sqlite3.connect("scores.db")) as conn:
         cursor = conn.execute("""
             SELECT score
@@ -72,5 +80,38 @@ def gift(user_id1,amount,user_id2):
                     score = score + excluded.score
             """,
           (user_id2, amount),)
+    finally:
+        con.close()
+
+def remove_score(user_id,amount):
+    try:
+        with sqlite3.connect("scores.db") as con:
+            cursor = con.cursor()
+        
+            cursor.execute(
+                "UPDATE scores SET score = score - ? WHERE user_id = ?",
+            (amount, user_id),)
+    finally:
+        con.close()
+
+def add_items(user_id,item,amount):
+    try:
+        with sqlite3.connect("scores.db") as con:
+            cursor = con.cursor()
+        
+            cursor.execute(
+                """INSERT INTO items(user_id,item,quantity) VALUES (?,?,?) ON CONFLICT(user_id, item) DO UPDATE SET quantity = quantity + excluded.quantity""",
+            (user_id,item,amount),)
+    finally:
+        con.close()
+
+def remove_items(user_id,item,amount):
+    try:
+        with sqlite3.connect("scores.db") as con:
+            cursor = con.cursor()
+        
+            cursor.execute(
+                "UPDATE items SET quantity =  quantity - ? WHERE user_id = ? AND item = ?",
+            (amount,user_id,item),)
     finally:
         con.close()

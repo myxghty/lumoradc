@@ -3,6 +3,9 @@ from discord import app_commands
 from discord.ext import commands, tasks
 import os
 import db
+import random
+
+items = ["a","b","c","d","e","f"]
 
 class CatchView(discord.ui.View):
     def __init__(self):
@@ -86,12 +89,12 @@ class Presents(commands.Cog):
     @app_commands.command(name="stats",description="check your stats")
     async def stats(self,interaction:discord.Interaction, user:discord.User=None):
         b = user or interaction.user
-        a = db.fetch(b.id)
+        a = db.fetch_score(b.id)
         await interaction.response.send_message(f"{b.mention} has {a} presents")
 
     @app_commands.command(name="gift",description="give your presents to another user")
     async def gift(self, interaction:discord.Interaction,user:discord.User, * ,amount:int):
-        a=db.fetch(interaction.user.id)
+        a=db.fetch_score(interaction.user.id)
         if amount <1:
             await interaction.response.send_message("enter a valid number of presents to be sent",ephemeral=True)
         else:
@@ -104,5 +107,15 @@ class Presents(commands.Cog):
                     db.gift(interaction.user.id, amount, user.id)
                     await interaction.response.send_message(f"sent {user.mention} {amount} presents")
 
+    @app_commands.command(name="open",description="open your presents")
+    async def open(self,interaction:discord.Interaction):
+        b= db.fetch_score(interaction.user.id)
+        if b > 0:
+            a = random.choice(items)
+            db.add_items(interaction.user.id,a,1)
+            db.remove_score(interaction.user.id,1)
+            await interaction.response.send_message(f"you got {a}")
+        else:
+            await interaction.response.send_message("you don't have any presents")
 async def setup(bot):
     await bot.add_cog(Presents(bot))
