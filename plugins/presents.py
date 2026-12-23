@@ -95,17 +95,20 @@ class Presents(commands.Cog):
     @app_commands.command(name="gift",description="give your presents to another user")
     async def gift(self, interaction:discord.Interaction,user:discord.User, * ,amount:int):
         a=db.fetch_score(interaction.user.id)
-        if amount <1:
-            await interaction.response.send_message("enter a valid number of presents to be sent",ephemeral=True)
+        if user.bot:
+            await interaction.response.send_message("cannot send presents to bots", ephemeral=True)
         else:
-            if a<amount:
-                await interaction.response.send_message(f"you only have {a} presents",ephemeral=True)
+            if amount <1:
+                await interaction.response.send_message("enter a valid number of presents to be sent",ephemeral=True)
             else:
-                if user.id == interaction.user.id:
-                    await interaction.response.send_message("can't send your presents to yourself", ephemeral=True)
+                if a<amount:
+                    await interaction.response.send_message(f"you only have {a} presents",ephemeral=True)
                 else:
-                    db.gift(interaction.user.id, amount, user.id)
-                    await interaction.response.send_message(f"sent {user.mention} {amount} presents")
+                    if user.id == interaction.user.id:
+                        await interaction.response.send_message("can't send your presents to yourself", ephemeral=True)
+                    else:
+                        db.gift(interaction.user.id, amount, user.id)
+                        await interaction.response.send_message(f"sent {user.mention} {amount} presents")
 
     @app_commands.command(name="open",description="open your presents")
     async def open(self,interaction:discord.Interaction):
@@ -114,7 +117,7 @@ class Presents(commands.Cog):
             a = random.choices(list(items), weights= items.values())[0]
             db.add_items(interaction.user.id,a,1)
             db.remove_score(interaction.user.id,1)
-            await interaction.response.send_message(f"you got {a}")
+            await interaction.response.send_message(f"you got {a}!")
         else:
             await interaction.response.send_message("you don't have any presents",ephemeral=True)
     

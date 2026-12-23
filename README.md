@@ -8,9 +8,10 @@ A Discord bot for server fun, games and moderation.
 ## Try it
 
 1. Join the test server: [server](https://discord.gg/shUGEgQJH)
-2. Run `/drop` to drop a present instantly(work in progress) or wait for one to fall on its own.
+2. Run `/drop` to drop a present instantly(once every 5 mins, but you can't claim it) or wait for one to fall on its own.
 3. Click Catch! before anyone else, then check `/leaderboard`.
 4. Try `/hat` on yourself or `/hat @someone`.
+5. added  /open, /gift, /inventory, /leaderboard, /super-secret-command,/items
 
 
 
@@ -82,10 +83,7 @@ A plugin is real Python code running inside your bot, with access to its token a
 
 ## Working on adding
 
-- `/open`: open your presents for a random reward (or coal if you're on the naughty list)
-- `/shop`: spend presents on new hats for `/hat` (golden hat, reindeer antlers…) or other useful items
-- `/gift @user`: give presents to a friend
-- Rare golden presents worth more points
+- `/shop`: spend presents on new hats for `/hat` (golden hat, reindeer antlers…) or other useful items(on going)
 - Milestone roles like *Santa's Helper*
 - Actual moderation commands
 
