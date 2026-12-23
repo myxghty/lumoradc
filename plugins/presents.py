@@ -5,7 +5,7 @@ import os
 import db
 import random
 
-items = ["coal","pencil","coin","shovel","laptop","gold bar"]
+items = {"coal":40,"pencil":25,"coin":20,"shovel":10,"laptop":4,"gold bar":1}
 
 class CatchView(discord.ui.View):
     def __init__(self):
@@ -111,7 +111,7 @@ class Presents(commands.Cog):
     async def open(self,interaction:discord.Interaction):
         b= db.fetch_score(interaction.user.id)
         if b > 0:
-            a = random.choice(items)
+            a = random.choices(list(items), weights= items.values())[0]
             db.add_items(interaction.user.id,a,1)
             db.remove_score(interaction.user.id,1)
             await interaction.response.send_message(f"you got {a}")
