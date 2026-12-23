@@ -115,3 +115,22 @@ def remove_items(user_id,item,amount):
             (amount,user_id,item),)
     finally:
         con.close()
+
+def fetch_items(user_id):
+    with closing(sqlite3.connect("scores.db")) as conn:
+        cursor = conn.execute("""
+            SELECT item, quantity
+            FROM items
+            WHERE user_id = ?
+            ORDER BY item ASC
+        """,(user_id,))
+        items = cursor.fetchall()
+
+    if not items:
+        return "No items yet, try /open"
+
+    lines = [
+        f" {item}  x{quantity}"
+        for item, quantity in items
+    ]
+    return "\n".join(lines)

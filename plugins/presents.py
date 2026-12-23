@@ -5,7 +5,7 @@ import os
 import db
 import random
 
-items = ["a","b","c","d","e","f"]
+items = ["coal","pencil","coin","shovel","laptop","gold bar"]
 
 class CatchView(discord.ui.View):
     def __init__(self):
@@ -116,6 +116,13 @@ class Presents(commands.Cog):
             db.remove_score(interaction.user.id,1)
             await interaction.response.send_message(f"you got {a}")
         else:
-            await interaction.response.send_message("you don't have any presents")
+            await interaction.response.send_message("you don't have any presents",ephemeral=True)
+    
+    @app_commands.command(name="inventory",description="see the items you own")
+    async def inv(self,interaction:discord.Interaction,user:discord.User=None):
+        a = user or interaction.user
+        b = db.fetch_items(a.id)
+        embed=discord.Embed(title=f"{a.display_name}'s Inventory", description=b, color=discord.Color.purple())
+        await interaction.response.send_message(embed=embed)
 async def setup(bot):
     await bot.add_cog(Presents(bot))
