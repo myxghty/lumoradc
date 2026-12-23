@@ -8,17 +8,21 @@ class CatchView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=30)
         self.caught = False
+        self.dropper = None
 
     @discord.ui.button(label="Catch!", emoji="🎁", style=discord.ButtonStyle.green)
     async def catch(self, interaction: discord.Interaction, button: discord.ui.Button):
-        if self.caught == False:
-            self.caught = True
-            button.disabled = True
-            db.add_score(interaction.user.id, 1)
-            await interaction.response.edit_message(content=f"Caught by {interaction.user.mention}!", view=self)
+        if self.dropper is None or self.dropper != interaction.user.id:
+            if self.caught == False:
+                self.caught = True
+                button.disabled = True
+                db.add_score(interaction.user.id, 1)
+                await interaction.response.edit_message(content=f"Caught by {interaction.user.mention}!", view=self)
          
+            else:
+                await interaction.response.send_message("this has already been claimed",ephemeral=True)
         else:
-            await interaction.response.send_message("this has already been claimed",ephemeral=True)
+            await interaction.response.send_message("you can't claim your own drop", ephemeral=True)
     async def on_timeout(self):
         if self.caught:
             return
@@ -29,6 +33,14 @@ class Presents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    async def present_drop(self, dropper=None):
+        channel_id = int(os.getenv("channel"))
+        channel = self.bot.get_channel(channel_id)
+        embed = discord.Embed(title="🎁 A present has been found!", description="First to click **Catch!** gets it", color=discord.Color.red())
+        view = CatchView()
+        view.dropper = dropper
+        view.message = await channel.send(embed=embed, view=view)
+
 
     async def cog_load(self):
         self.drop.start()
@@ -36,15 +48,21 @@ class Presents(commands.Cog):
 
     async def cog_unload(self):
         self.drop.cancel()
+    
+    async def cog_app_command_error(self, interaction:discord.Interaction,error:app_commands.AppCommandError):
+        if isinstance(error, app_commands.CommandOnCooldown):
+            if error.retry_after > 60:
+                await interaction.response.send_message(f"try again in {round(error.retry_after/60)} mins", ephemeral=True)
+            else:
+                await interaction.response.send_message(f"try again in {round(error.retry_after)} secs", ephemeral=True)
+        else:
+            print(error)
 
 
-    @tasks.loop(seconds=30)
+
+    @tasks.loop(minutes=60)
     async def drop(self):
-        channel_id = int(os.getenv("channel"))
-        channel = self.bot.get_channel(channel_id)
-        embed = discord.Embed(title="🎁 A present has been found!", description="First to click **Catch!** gets it", color=discord.Color.red())
-        view = CatchView()
-        view.message = await channel.send(embed=embed, view=view)
+        await self.present_drop()
 
 
     @drop.before_loop
@@ -56,7 +74,12 @@ class Presents(commands.Cog):
         embed = discord.Embed(title="🏆 LeaderBoard", description=db.top_10(), color=discord.Color.gold())
         embed.set_footer(text="Catch presents and climb the leaderboard")
         await interaction.response.send_message(embed=embed)
-
+    
+    @app_commands.command(name="drop",description="to drop in a present")
+    @app_commands.checks.cooldown(1, 300)
+    async def present(self, interaction:discord.Interaction):
+        await self.present_drop(interaction.user.id)
+        await interaction.response.send_message("the present has been dropped", ephemeral=True)
 
 
 async def setup(bot):
