@@ -81,6 +81,26 @@ class Presents(commands.Cog):
         await self.present_drop(interaction.user.id)
         await interaction.response.send_message("the present has been dropped", ephemeral=True)
 
+    @app_commands.command(name="stats",description="check your stats")
+    async def stats(self,interaction:discord.Interaction, user:discord.User=None):
+        b = user or interaction.user
+        a = db.fetch(b.id)
+        await interaction.response.send_message(f"{b.mention} has {a} presents")
+
+    @app_commands.command(name="gift",description="give your presents to another user")
+    async def gift(self, interaction:discord.Interaction,user:discord.User, * ,amount:int):
+        a=db.fetch(interaction.user.id)
+        if amount <1:
+            await interaction.response.send_message("enter a valid number of presents to be sent",ephemeral=True)
+        else:
+            if a<amount:
+                await interaction.response.send_message(f"you only have {a} presents",ephemeral=True)
+            else:
+                if user.id == interaction.user.id:
+                    await interaction.response.send_message("can't send your presents to yourself", ephemeral=True)
+                else:
+                    db.gift(interaction.user.id, amount, user.id)
+                    await interaction.response.send_message(f"sent {user.mention} {amount} presents")
 
 async def setup(bot):
     await bot.add_cog(Presents(bot))
