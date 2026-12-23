@@ -25,7 +25,13 @@ async def on_ready():
 async def setup_hook():
     for file in os.listdir("plugins"):
         if file.endswith(".py"):
-          await bot.load_extension(f"plugins.{file[:-3]}")
-          print(f"Loaded plugins.{file}")  
+            if file.startswith("_"):
+                continue
+            else:
+                try:
+                    await bot.load_extension(f"plugins.{file[:-3]}")
+                    print(f"Loaded plugins.{file}")
+                except Exception as e:
+                    print(f"plugin {file} has error: {e}")
 
 bot.run(token)
