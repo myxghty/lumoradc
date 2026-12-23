@@ -65,7 +65,7 @@ class Presents(commands.Cog):
 
 
 
-    @tasks.loop(minutes=60)
+    @tasks.loop(minutes=2)
     async def drop(self):
         await self.present_drop()
 
