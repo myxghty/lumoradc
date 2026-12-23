@@ -17,7 +17,8 @@ class CatchView(discord.ui.View):
                 self.caught = True
                 button.disabled = True
                 db.add_score(interaction.user.id, 1)
-                await interaction.response.edit_message(content=f"Caught by {interaction.user.mention}!", view=self)
+                embed = discord.Embed(title="Present has been caught!", description=f"Present has been caught by {interaction.user.mention}", color=discord.Color.green())
+                await interaction.response.edit_message(embed=embed, view=self)
          
             else:
                 await interaction.response.send_message("this has already been claimed",ephemeral=True)
@@ -28,7 +29,8 @@ class CatchView(discord.ui.View):
             return
         for item in self.children:
             item.disabled = True
-        await self.message.edit(content="The present melted away... 🫠", view=self)
+        embed=discord.Embed(title="Present has melted", description="The present melted away... 🫠", color=discord.Color.green())
+        await self.message.edit(embed=embed, view=self)
 class Presents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
