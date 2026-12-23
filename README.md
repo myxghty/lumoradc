@@ -7,7 +7,7 @@ A Discord bot for server fun, games and moderation.
 
 ## Try it
 
-1. Join the test server: [server](https://discord.gg/shUGEgQJH)
+1. Join the test server: [server](https://discord.gg/KEcuBbxmYe)
 2. Run `/drop` to drop a present instantly(once every 5 mins, but you can't claim it) or wait for one to fall on its own.
 3. Click Catch! before anyone else, then check `/leaderboard`.
 4. Try `/hat` on yourself or `/hat @someone`.
