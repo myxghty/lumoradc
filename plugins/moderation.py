@@ -85,9 +85,10 @@ class Moderation(commands.Cog):
             await interaction.response.send_message("can't do that to yourself or me")
     
     @app_commands.command(name="warning",description="check your warnings count")
-    async def warning(self,interaction:discord.Interaction,user:discord.Member):
-        a=len(db.fetch_warning(interaction.user.id))
-        await interaction.response.send_message(f"{user.mention} has {a} warnings")
+    async def warning(self,interaction:discord.Interaction,user:discord.Member=None):
+        b= user or interaction.user
+        a=len(db.fetch_warning(b.id))
+        await interaction.response.send_message(f"{b.mention} has {a} warnings")
 
     @app_commands.command(name="clearwarn",description="clear someone's warnings")
     @app_commands.default_permissions(moderate_members=True)
