@@ -14,6 +14,7 @@ with sqlite3.connect("scores.db") as con:
             user_id INTEGER NOT NULL,
             item VARCHAR(80) NOT NULL,
             quantity INTEGER NOT NULL DEFAULT 0,
+            money INTEGER NOT NULL DEFAULT 0,
             PRIMARY KEY (user_id, item)
         )
     """)
@@ -134,3 +135,31 @@ def fetch_items(user_id):
         for item, quantity in items
     ]
     return "\n".join(lines)
+
+def fetch_item_quan(user_id,item):
+    with closing(sqlite3.connect("scores.db")) as conn:
+        cursor = conn.execute("""
+            SELECT quantity
+            FROM items
+            WHERE user_id = ? AND item = ?
+        """,(user_id,item))
+        items = cursor.fetchone()
+
+    if not items:
+        return 0
+
+    return items[0]
+
+def fetch_item(user_id,item):
+    with closing(sqlite3.connect("scores.db")) as conn:
+        cursor = conn.execute("""
+            SELECT item
+            FROM items
+            WHERE user_id = ? AND item = ?
+        """,(user_id,item))
+        items = cursor.fetchone()
+
+    if not items:
+        return 0
+
+    return 1

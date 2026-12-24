@@ -5,7 +5,8 @@ import os
 import db
 import random
 
-items = {"coal":40,"pencil":25,"coin":20,"shovel":10,"laptop":4,"gold bar":1}
+shop_items = {"coal":2,"pencil":4,"old coin":6,"shovel":10,"laptop":20,"gold bar":50,"worker":100}
+openable = {"coal":40,"pencil":25,"old coin":20,"shovel":10,"laptop":4,"gold bar":1}
 
 class CatchView(discord.ui.View):
     def __init__(self):
@@ -114,7 +115,7 @@ class Presents(commands.Cog):
     async def open(self,interaction:discord.Interaction):
         b= db.fetch_score(interaction.user.id)
         if b > 0:
-            a = random.choices(list(items), weights= items.values())[0]
+            a = random.choices(list(openable), weights= openable.values())[0]
             db.add_items(interaction.user.id,a,1)
             db.remove_score(interaction.user.id,1)
             await interaction.response.send_message(f"you got {a}!")
@@ -127,5 +128,36 @@ class Presents(commands.Cog):
         b = db.fetch_items(a.id)
         embed=discord.Embed(title=f"{a.display_name}'s Inventory", description=b, color=discord.Color.purple())
         await interaction.response.send_message(embed=embed)
+    @app_commands.command(name="sell",description="sell your stuff")    
+    async def sell(self,interaction:discord.Interaction, item:str, amount:app_commands.Range[int, 1]):
+        a = db.fetch_item(interaction.user.id, item)
+        if a:
+            a=db.fetch_item_quan(interaction.user.id,item)
+            if a<amount:
+                await interaction.response.send_message("Not enough items in inventory",ephemeral=True)
+            else:
+                db.remove_items(interaction.user.id,item,amount)
+                db.add_items(interaction.user.id,money,(shop_items[item]//2)*amount)
+                await interaction.response.send_message(f"succesfully sold {amount} {item}")
+
+    @app_commands.command(name="shop",description="somewhere to use your coins")
+    async def shop(self,interaction:discord.Interaction):
+        lines = [f"{name} - {price} monis" for name, price in shop_items.items()]
+        embed=discord.Embed(title="shop", description="\n".join(lines), color=discord.Color.blurple())
+        await interaction.response.send_message(embed=embed)
+    
+    @app_commands.command(name="buy",description="to buy the item from the shop")
+    async def buy(self, interaction:discord.Interaction,item:str,amount:app_commands.Range[int, 1]=1):
+        a=db.fetch_item_quan(interaction.user.id,"money")
+        if item not in shop_items:
+            await interaction.response.send_message(f"{item} is not in the shop",ephemeral=True)
+        else:
+            if a < shop_items[item]*amount:
+                await interaction.response.send_message("you don't have enough monis",ephemeral=True)
+            else:
+                db.remove_items(interaction.user.id,"money",shop_items[item]*amount)
+                db.add_items(interaction.user.id,item,amount)
+                await interaction.response.send_message(f"bought {amount} {item} successfully")
+
 async def setup(bot):
     await bot.add_cog(Presents(bot))
