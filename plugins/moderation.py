@@ -101,5 +101,20 @@ class Moderation(commands.Cog):
             await interaction.response.send_message("they are of same or higher role")
         else:
             await interaction.response.send_message("can't do that to yourself or me")
+    
+    @app_commands.command(name="whois",description="check who that user is")
+    async def whois(self,interaction:discord.Interaction,user:discord.Member=None):
+        d = user or interaction.user
+        a = discord.utils.format_dt(d.joined_at, "D")
+        names = [role.mention for role in d.roles[1:]]
+        text = " ".join(names) or "none"
+        b = text
+        c = discord.utils.format_dt(d.created_at, "D")
+        embed=discord.Embed(title=f"{d.display_name}",description=d.mention,color=discord.Color.random())
+        embed.set_thumbnail(url=d.display_avatar.url)
+        embed.add_field(name="joined date", value=a,inline=False)
+        embed.add_field(name="account created on",value=c,inline=False)
+        embed.add_field(name="roles",value=b,inline=False)
+        await interaction.response.send_message(embed=embed)
 async def setup(bot):
     await bot.add_cog(Moderation(bot))

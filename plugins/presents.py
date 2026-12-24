@@ -91,7 +91,14 @@ class Presents(commands.Cog):
     async def stats(self,interaction:discord.Interaction, user:discord.User=None):
         b = user or interaction.user
         a = db.fetch_score(b.id)
-        await interaction.response.send_message(f"{b.mention} has {a} presents")
+        c = db.fetch_item_quan(b.id,"money")
+        d = db.fetch_items(b.id)
+        embed = discord.Embed(title=f"{b.display_name}'s Profile", color=discord.Color.teal())
+        embed.set_thumbnail(url=b.display_avatar.url)
+        embed.add_field(name="monis", value=c, inline=True)
+        embed.add_field(name="presents", value=a, inline=True)
+        embed.add_field(name="Inventory",value=d,inline=False) 
+        await interaction.response.send_message(embed=embed)
 
     @app_commands.command(name="gift",description="give your presents to another user")
     async def gift(self, interaction:discord.Interaction,user:discord.User, * ,amount:int):
