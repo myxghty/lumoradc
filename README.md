@@ -83,9 +83,8 @@ A plugin is real Python code running inside your bot, with access to its token a
 
 ## Working on adding
 
-- `/shop`: spend presents on new hats for `/hat` (golden hat, reindeer antlers…) or other useful items(on going)
 - Milestone roles like *Santa's Helper*
-- Actual moderation commands
+- Actual moderation commands(added basic commands planning on adding a few more)
 
 ---
 
