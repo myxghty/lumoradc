@@ -137,11 +137,11 @@ class Presents(commands.Cog):
                 await interaction.response.send_message("Not enough items in inventory",ephemeral=True)
             else:
                 db.remove_items(interaction.user.id,item,amount)
-                db.add_items(interaction.user.id,money,(shop_items[item]//2)*amount)
+                db.add_items(interaction.user.id,"money",(shop_items[item]//2)*amount)
                 await interaction.response.send_message(f"succesfully sold {amount} {item}")
         else:
             await interaction.response.send_message("item not found in inventory",ephemeral=True)
-            
+
     @app_commands.command(name="shop",description="somewhere to use your coins")
     async def shop(self,interaction:discord.Interaction):
         lines = [f"{name} - {price} monis" for name, price in shop_items.items()]
