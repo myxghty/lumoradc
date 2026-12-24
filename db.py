@@ -122,7 +122,7 @@ def fetch_items(user_id):
         cursor = conn.execute("""
             SELECT item, quantity
             FROM items
-            WHERE user_id = ?
+            WHERE user_id = ? AND quantity > 0 AND item != 'money'
             ORDER BY item ASC
         """,(user_id,))
         items = cursor.fetchall()
