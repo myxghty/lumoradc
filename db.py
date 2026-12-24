@@ -18,6 +18,15 @@ with sqlite3.connect("scores.db") as con:
             PRIMARY KEY (user_id, item)
         )
     """)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS warns (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            mod_id INTEGER NOT NULL,
+            reason TEXT NOT NULL,
+            time TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
 def add_score(user_id: int, points: int):
  try:
     with sqlite3.connect("scores.db") as con:
@@ -163,3 +172,45 @@ def fetch_item(user_id,item):
         return 0
 
     return 1
+def fetch_warning(user_id):
+    with closing(sqlite3.connect("scores.db")) as conn:
+        cursor = conn.execute("""
+            SELECT id, mod_id, reason, time
+            FROM warns
+            WHERE user_id = ?
+            ORDER BY id DESC
+        """,(user_id,))
+        items = cursor.fetchall()
+    return items
+
+def add_warning(user_id,mod_id,reason):
+    try:
+        with sqlite3.connect("scores.db") as con:
+            cursor = con.cursor()
+        
+            cursor.execute(
+                """INSERT INTO warns(user_id,mod_id,reason) 
+                VALUES (?,?,?) 
+                """,
+            (user_id,mod_id,reason),)
+    finally:
+        con.close()
+    
+def remove_warning(user_id, amount):
+    try:
+        with sqlite3.connect("scores.db") as con:
+            cursor = con.cursor()
+        
+            cursor.execute(
+                """DELETE FROM warns
+                WHERE id IN (
+                SELECT id FROM warns
+                WHERE user_id = ?
+                ORDER BY id DESC
+                LIMIT ?
+                )
+                """,
+            (user_id,amount),)
+            return cursor.rowcount
+    finally:
+        con.close()
