@@ -127,7 +127,7 @@ class Presents(commands.Cog):
         a = user or interaction.user
         b = db.fetch_items(a.id)
         embed=discord.Embed(title=f"{a.display_name}'s Inventory", description=b, color=discord.Color.purple())
-        embed.set_footer(f"you have {db.fetch_item_quan(a.id,"money")}monis")
+        embed.set_footer(text=f"you have {db.fetch_item_quan(a.id,"money")} monis")
         await interaction.response.send_message(embed=embed)
     @app_commands.command(name="sell",description="sell your stuff")    
     async def sell(self,interaction:discord.Interaction, item:str, amount:app_commands.Range[int, 1]):
