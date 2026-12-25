@@ -150,7 +150,7 @@ class Presents(commands.Cog):
         else:
             await interaction.response.send_message("item not found in inventory",ephemeral=True)
 
-    @app_commands.command(name="shop",description="somewhere to use your coins")
+    @app_commands.command(name="shop",description="somewhere to use your monis")
     async def shop(self,interaction:discord.Interaction):
         lines = [f"{name} - {price} monis" for name, price in shop_items.items()]
         embed=discord.Embed(title="shop", description="\n".join(lines), color=discord.Color.blurple())
@@ -168,6 +168,15 @@ class Presents(commands.Cog):
                 db.remove_items(interaction.user.id,"money",shop_items[item]*amount)
                 db.add_items(interaction.user.id,item,amount)
                 await interaction.response.send_message(f"bought {amount} {item} successfully")
-
+    @app_commands.command(name="work",description="work and get monis")
+    @app_commands.checks.cooldown(1,30)
+    async def work(self,interaction:discord.Interaction):
+        a=db.fetch_item(interaction.user.id,"laptop")
+        if a:
+            db.add_items(interaction.user.id,"money",6)
+            await interaction.response.send_message("you used your laptop to work and got 6 monis!")
+        else:
+            db.add_items(interaction.user.id,"money",3)
+            await interaction.response.send_message("you just worked and got 3 monis!")
 async def setup(bot):
     await bot.add_cog(Presents(bot))
