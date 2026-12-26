@@ -202,7 +202,7 @@ class Presents(commands.Cog):
             return message.author == interaction.user and message.channel == interaction.channel
         a = db.fetch_item_quan(interaction.user.id,"money")
         if a >= amount:
-            await interaction.response.send_message("bet head or tails?")
+            await interaction.response.send_message("bet heads or tails?")
             try:
                 reply = await self.bot.wait_for("message",check=check,timeout=30)
             except asyncio.TimeoutError:
