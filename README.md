@@ -78,16 +78,35 @@ A plugin is real Python code running inside your bot, with access to its token a
    ```bash
    python main.py
    ```
-
 ---
-
 ## Working on adding
+- i can't quite put my finger on what else to add, suggetions are always welcome!
+---
+## commands added 
 
-- Milestone roles like *Santa's Helper*
-- Actual moderation commands(added basic commands planning on adding a few more)
+- `/work`
+- `/coinflip`
+- `/shop`
+- `/buy`
+- `/sell`
+- `/drop`
+- `/open`
+- `/inventory`
+- `/gift`
+- `/stats`
+- `/leaderboard`
+- `/hat`
+- `/whois`
+- `/ping`
+- `/purge`
+- `/timeout`
+- `/kick`
+- `/ban`
+- `/warn`
+- `/warning`
+- `/clearwarn`
 
 ---
-
 ## AI usage
 
 I used AI to help debug errors, understand certain concepts and explore possible ways to implement things. Most of the remaining research was done through Google searches and developer forums, especially Stack Overflow.
