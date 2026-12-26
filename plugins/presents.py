@@ -7,6 +7,9 @@ import random
 
 shop_items = {"coal":2,"pencil":4,"old coin":6,"shovel":10,"laptop":20,"gold bar":50,"worker":100}
 openable = {"coal":40,"pencil":25,"old coin":20,"shovel":10,"laptop":4,"gold bar":1}
+questions = ["What must break before you use it?","I grow shorter as I burn and start out tall. What am I?","Which month contains 28 days?","What holds water despite being full of holes?","What question can never be answered with 'yes'?","What stays ahead of you yet remains invisible?","I respond without ears, speak without a mouth, and wake with wind. What am I?"]
+answers = ["egg","candle","all","sponge","are you asleep","future","echo"]
+riddles = dict(zip(questions, answers))
 
 class CatchView(discord.ui.View):
     def __init__(self):
@@ -171,12 +174,48 @@ class Presents(commands.Cog):
     @app_commands.command(name="work",description="work and get monis")
     @app_commands.checks.cooldown(1,30)
     async def work(self,interaction:discord.Interaction):
-        a=db.fetch_item(interaction.user.id,"laptop")
-        if a:
-            db.add_items(interaction.user.id,"money",6)
-            await interaction.response.send_message("you used your laptop to work and got 6 monis!")
+            a=db.fetch_item(interaction.user.id,"laptop")
+            def check(message):
+                return message.author == interaction.user and message.channel == interaction.channel
+            question = random.choice(list(riddles))
+            answer = riddles[question]
+
+            await interaction.response.send_message(f"'{question}' you have 30 secs ")
+            try:
+                reply= await self.bot.wait_for("message", check=check,timeout=30)
+            except asyncio.TimeoutError:
+                await interaction.followup.send("time's up!")
+                return
+            if answer in reply.content.lower():
+                if a:
+                    db.add_items(interaction.user.id, "money", 6)
+                    await reply.reply("correct! you got 6 monis")
+                else:
+                    db.add_items(interaction.user.id, "money", 3)
+                    await reply.reply("correct! you got 3 monis")
+            else:
+                await reply.reply(f"nope, it was: {answer}")
+    
+    @app_commands.command(name="coinflip",description="flip a coin to possibly double your monis")
+    async def coinflip(self,interaction:discord.Interaction, amount:app_commands.Range[int,1]):
+        def check(message):
+            return message.author == interaction.user and message.channel == interaction.channel
+        a = db.fetch_item_quan(interaction.user.id,"money")
+        if a >= amount:
+            await interaction.response.send_message("bet head or tails?")
+            try:
+                reply = await self.bot.wait_for("message",check=check,timeout=30)
+            except asyncio.TimeoutError:
+                await interaction.followup.send("exiting betting")
+                return
+            if reply.content.lower() == "heads":
+                db.remove_items(interaction.user.id,"money",amount)
+                await reply.reply(f"sorry tails, lost {amount} monis")
+            else:
+                db.remove_items(interaction.user.id,"money",amount)
+                await reply.reply(f"sorry heads, lost {amount} monis")
         else:
-            db.add_items(interaction.user.id,"money",3)
-            await interaction.response.send_message("you just worked and got 3 monis!")
+            await interaction.response.send_message("you don't have enough coins to bet")
+
 async def setup(bot):
     await bot.add_cog(Presents(bot))

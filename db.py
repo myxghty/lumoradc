@@ -44,9 +44,9 @@ def add_score(user_id: int, points: int):
 def top_10() -> str:
     with closing(sqlite3.connect("scores.db")) as conn:
         cursor = conn.execute("""
-            SELECT user_id, score
-            FROM scores
-            ORDER BY score DESC
+            SELECT user_id, money
+            FROM items
+            ORDER BY money DESC
             LIMIT 10
         """)
         top_users = cursor.fetchall()
@@ -55,8 +55,8 @@ def top_10() -> str:
         return "No scores recorded yet."
 
     lines = [
-        f"{rank}. <@{user_id}> - {score}"
-        for rank, (user_id, score) in enumerate(top_users, start=1)
+        f"{rank}. <@{user_id}> - {money}"
+        for rank, (user_id, money) in enumerate(top_users, start=1)
     ]
     return "\n".join(lines)
 
@@ -164,7 +164,7 @@ def fetch_item(user_id,item):
         cursor = conn.execute("""
             SELECT item
             FROM items
-            WHERE user_id = ? AND item = ?
+            WHERE user_id = ? AND item = ? AND quantity > 0
         """,(user_id,item))
         items = cursor.fetchone()
 
