@@ -36,7 +36,7 @@ with sqlite3.connect("scores.db") as con:
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS streaks (
             user_id INTEGER PRIMARY KEY,
-            streak INTEGER NOT NULL
+            streak INTEGER NOT NULL DEFAULT 0
         )
     """)
 def add_score(user_id: int, points: int):
