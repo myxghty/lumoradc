@@ -4,6 +4,7 @@ from discord.ext import commands, tasks
 import os
 import db
 import random
+import asyncio
 
 shop_items = {"coal":2,"pencil":4,"old coin":6,"shovel":10,"laptop":20,"gold bar":50,"worker":100}
 openable = {"coal":40,"pencil":25,"old coin":20,"shovel":10,"laptop":4,"gold bar":1}
@@ -195,32 +196,32 @@ class Presents(commands.Cog):
     @app_commands.command(name="work",description="work and get monis")
     @app_commands.checks.cooldown(1,30)
     async def work(self,interaction:discord.Interaction):
-            a=db.fetch_item(interaction.user.id,"laptop")
-            def check(message):
-                return message.author == interaction.user and message.channel == interaction.channel
-            question = random.choice(list(riddles))
-            answer = riddles[question]
+        a = db.fetch_item(interaction.user.id,"laptop")
+        def check(message):
+            return message.author == interaction.user and message.channel == interaction.channel
+        question = random.choice(list(riddles))
+        answer = riddles[question]
 
-            await interaction.response.send_message(f"'{question}' you have 30 secs ")
-            try:
-                reply= await self.bot.wait_for("message", check=check,timeout=30)
-            except asyncio.TimeoutError:
-                await interaction.followup.send("time's up!")
-                return
-            if answer in reply.content.lower():
-                if a:
-                    db.add_items(interaction.user.id, "money", 6)
-
-                    await reply.reply("correct! you got 6 monis")
-                    streak=self.adding_streak(interaction.user)
-                    await interaction.followup.send(content=f"you've reached a streak of {a}")
-                else:
-                    db.add_items(interaction.user.id, "money", 3)
-                    await reply.reply("correct! you got 3 monis")
-                    streak=self.adding_streak(interaction.user)
-                    await interaction.followup.send(content=f"you've reached a streak of {a}")
+        await interaction.response.send_message(f"'{question}' you have 30 secs ")
+        try:
+            reply = await self.bot.wait_for("message", check=check,timeout=30)
+        except asyncio.TimeoutError:
+            streak = db.fetch_streak(interaction.user.id)
+            db.set_streaks(interaction.user.id, 0)
+            await interaction.followup.send(f"time's up! streak broken at {streak}")
+            return
+        if answer in reply.content.lower():
+            streak = self.adding_streak(interaction.user)
+            if a:
+                db.add_items(interaction.user.id, "money", 6)
+                await reply.reply(f"correct! you got 6 monis, you've reached a streak of {streak}")
             else:
-                await reply.reply(f"nope, it was: {answer}")
+                db.add_items(interaction.user.id, "money", 3)
+                await reply.reply(f"correct! you got 3 monis, you've reached a streak of {streak}")
+        else:
+            streak = db.fetch_streak(interaction.user.id)
+            db.set_streaks(interaction.user.id, 0)
+            await reply.reply(f"nope, it was: {answer}. streak broken at {streak}")
     
     @app_commands.command(name="coinflip",description="flip a coin to possibly double your monis")
     async def coinflip(self,interaction:discord.Interaction, amount:app_commands.Range[int,1]):
