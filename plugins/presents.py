@@ -10,6 +10,23 @@ openable = {"coal":40,"pencil":25,"old coin":20,"shovel":10,"laptop":4,"gold bar
 questions = ["What must break before you use it?","I grow shorter as I burn and start out tall. What am I?","Which month contains 28 days?","What holds water despite being full of holes?","What question can never be answered with 'yes'?","What stays ahead of you yet remains invisible?","I respond without ears, speak without a mouth, and wake with wind. What am I?"]
 answers = ["egg","candle","all","sponge","are you asleep","future","echo"]
 riddles = dict(zip(questions, answers))
+excuses = [
+    "the coin landed on its side. that counts as a loss. i checked.",
+    "a pigeon stole the coin mid-air. the pigeon thanks you for your monis.",
+    "it was heads. no wait, tails. whichever one you didn't pick.",
+    "the coin is still in the air. we've decided not to wait.",
+    "santa saw you gambling. santa is disappointed.",
+    "you won, just kidding.",
+    "the coin rolled under the fridge. the house keeps the monis until it's found.",
+    "an elf caught the coin and ran. we don't chase elves.",
+    "the coin asked for a lawyer. your monis are covering the fees.",
+    "it landed on the correct side, but with a bad attitude.",
+    "your guess was right, just in a different universe.",
+    "the coin melted. you know how the air is around here.",
+    "we flipped it again, just to be sure. you lost both times.",
+    "bad luck, it's a very lucky coin. for me.",
+    "your monis have gone to a better place. my pocket.",
+]
 
 class CatchView(discord.ui.View):
     def __init__(self):
@@ -67,6 +84,10 @@ class Presents(commands.Cog):
         else:
             print(error)
 
+    def adding_streak(self, user:discord.Member):
+        a=db.fetch_streak(user.id)+1
+        db.set_streaks(user.id, a)
+        return a
 
 
     @tasks.loop(minutes=2)
@@ -189,10 +210,15 @@ class Presents(commands.Cog):
             if answer in reply.content.lower():
                 if a:
                     db.add_items(interaction.user.id, "money", 6)
+
                     await reply.reply("correct! you got 6 monis")
+                    streak=self.adding_streak(interaction.user)
+                    await interaction.followup.send(content=f"you've reached a streak of {a}")
                 else:
                     db.add_items(interaction.user.id, "money", 3)
                     await reply.reply("correct! you got 3 monis")
+                    streak=self.adding_streak(interaction.user)
+                    await interaction.followup.send(content=f"you've reached a streak of {a}")
             else:
                 await reply.reply(f"nope, it was: {answer}")
     
@@ -208,12 +234,17 @@ class Presents(commands.Cog):
             except asyncio.TimeoutError:
                 await interaction.followup.send("exiting betting")
                 return
-            if reply.content.lower() == "heads":
-                db.remove_items(interaction.user.id,"money",amount)
-                await reply.reply(f"sorry tails, lost {amount} monis")
+            b = random.random()
+            if reply.content.lower()=="tails" or reply.content.lower()=="heads":
+                if b > 0.2:
+                    await reply.reply(f"{random.choice(excuses)}, you've lost {amount} monis")
+                    db.remove_items(interaction.user.id,"money",amount)
+                else:
+                    db.add_items(interaction.user.id,"money",amount)
+                    await reply.reply(f"you won, really, here is your prize {amount*2} monis")
             else:
-                db.remove_items(interaction.user.id,"money",amount)
-                await reply.reply(f"sorry heads, lost {amount} monis")
+                await reply.reply("please enter heads or tails")
+                return
         else:
             await interaction.response.send_message("you don't have enough coins to bet")
 

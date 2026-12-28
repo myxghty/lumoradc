@@ -27,6 +27,18 @@ with sqlite3.connect("scores.db") as con:
             time TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS levels (
+            user_id INTEGER PRIMARY KEY,
+            exp INTEGER NOT NULL
+        )
+    """)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS streaks (
+            user_id INTEGER PRIMARY KEY,
+            streak INTEGER NOT NULL
+        )
+    """)
 def add_score(user_id: int, points: int):
  try:
     with sqlite3.connect("scores.db") as con:
@@ -212,5 +224,76 @@ def remove_warning(user_id, amount):
                 """,
             (user_id,amount),)
             return cursor.rowcount
+    finally:
+        con.close()
+
+def add_levels(user_id,amount):
+    try:
+        with sqlite3.connect("scores.db") as con:
+            cursor = con.cursor()
+        
+            cursor.execute(
+                """INSERT INTO levels(user_id,exp) 
+                VALUES (?,?) 
+                ON CONFLICT(user_id) 
+                DO UPDATE SET
+                exp = exp + excluded.exp""",
+            (user_id,amount),)
+    finally:
+        con.close()
+
+def fetch_levels(user_id):
+    with closing(sqlite3.connect("scores.db")) as conn:
+        cursor = conn.execute("""
+            SELECT exp
+            FROM levels
+            WHERE user_id = ?
+        """,(user_id,))
+        items = cursor.fetchone()
+    if items is None:
+        return 0
+    else:
+        return items[0]
+
+def remove_levels(user_id, amount):
+    try:
+        with sqlite3.connect("scores.db") as con:
+            cursor = con.cursor()
+        
+            cursor.execute(
+                """UPDATE levels
+                SET exp = MAX(0, exp - ?)
+                WHERE user_id = ?
+                """,
+            (amount,user_id),)
+            return cursor.rowcount
+    finally:
+        con.close()
+
+def fetch_streak(user_id):
+    with closing(sqlite3.connect("scores.db")) as conn:
+        cursor = conn.execute("""
+            SELECT streak
+            FROM streaks
+            WHERE user_id = ?
+        """,(user_id,))
+        items = cursor.fetchone()
+    if items is None:
+        return 0
+    else:
+        return items[0]
+
+def set_streaks(user_id,count):
+    try:
+        with sqlite3.connect("scores.db") as con:
+            cursor = con.cursor()
+        
+            cursor.execute(
+                """INSERT INTO streaks(user_id,streak) 
+                VALUES (?,?) 
+                ON CONFLICT(user_id) 
+                DO UPDATE SET
+                streak = excluded.streak""",
+            (user_id,count),)
     finally:
         con.close()
