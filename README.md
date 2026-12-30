@@ -105,6 +105,7 @@ A plugin is real Python code running inside your bot, with access to its token a
 - `/warn`
 - `/warning`
 - `/clearwarn`
+- `/level`
 
 ---
 ## AI usage

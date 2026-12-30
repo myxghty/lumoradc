@@ -56,6 +56,7 @@ class CatchView(discord.ui.View):
             item.disabled = True
         embed=discord.Embed(title="Present has melted", description="The present melted away... 🫠", color=discord.Color.green())
         await self.message.edit(embed=embed, view=self)
+
 class Presents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -161,6 +162,7 @@ class Presents(commands.Cog):
         embed=discord.Embed(title=f"{a.display_name}'s Inventory", description=b, color=discord.Color.purple())
         embed.set_footer(text=f"you have {db.fetch_item_quan(a.id,"money")} monis")
         await interaction.response.send_message(embed=embed)
+
     @app_commands.command(name="sell",description="sell your stuff")    
     async def sell(self,interaction:discord.Interaction, item:str, amount:app_commands.Range[int, 1]):
         a = db.fetch_item(interaction.user.id, item)
@@ -193,6 +195,7 @@ class Presents(commands.Cog):
                 db.remove_items(interaction.user.id,"money",shop_items[item]*amount)
                 db.add_items(interaction.user.id,item,amount)
                 await interaction.response.send_message(f"bought {amount} {item} successfully")
+
     @app_commands.command(name="work",description="work and get monis")
     @app_commands.checks.cooldown(1,30)
     async def work(self,interaction:discord.Interaction):
@@ -212,12 +215,13 @@ class Presents(commands.Cog):
             return
         if answer in reply.content.lower():
             streak = self.adding_streak(interaction.user)
+            bonus = min(streak - 1, 5)
             if a:
-                db.add_items(interaction.user.id, "money", 6)
-                await reply.reply(f"correct! you got 6 monis, you've reached a streak of {streak}")
+                db.add_items(interaction.user.id, "money", 6+bonus)
+                await reply.reply(f"correct! you got 6 monis, you've reached a streak of {streak} and {bonus} monis extra")
             else:
-                db.add_items(interaction.user.id, "money", 3)
-                await reply.reply(f"correct! you got 3 monis, you've reached a streak of {streak}")
+                db.add_items(interaction.user.id, "money", 3+bonus)
+                await reply.reply(f"correct! you got 3 monis, you've reached a streak of {streak} and {bonus} monis extra")
         else:
             streak = db.fetch_streak(interaction.user.id)
             db.set_streaks(interaction.user.id, 0)
