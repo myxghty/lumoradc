@@ -10,7 +10,7 @@ class Commentary(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @app_commands.command(name="ping", description="checking ping")
+    @app_commands.command(name="commentary", description="to check dev's commentary")
     async def Commentary(self, interaction: discord.Interaction):
         embed = discord.Embed(title="Commentary on my project", color=discord.Color.gold())
         embed.add_field(name="Introduction", value="This is a commentary explaining how the different parts of this bot work, and how I grew it up to this point.", inline=False)
