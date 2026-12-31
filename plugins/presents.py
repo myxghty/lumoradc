@@ -6,7 +6,7 @@ import db
 import random
 import asyncio
 
-shop_items = {"coal":2,"pencil":4,"old coin":6,"shovel":10,"laptop":20,"gold bar":50,"worker":100}
+shop_items = {"coal":2,"pencil":4,"old coin":6,"anteler hat":10,"top hat":13,"laptop":20,"golden hat":50,"worker":100}
 openable = {"coal":40,"pencil":25,"old coin":20,"shovel":10,"laptop":4,"gold bar":1}
 questions = ["What must break before you use it?","I grow shorter as I burn and start out tall. What am I?","Which month contains 28 days?","What holds water despite being full of holes?","What question can never be answered with 'yes'?","What stays ahead of you yet remains invisible?","I respond without ears, speak without a mouth, and wake with wind. What am I?"]
 answers = ["egg","candle","all","sponge","are you asleep","future","echo"]
@@ -79,10 +79,13 @@ class Presents(commands.Cog):
     
     async def cog_app_command_error(self, interaction:discord.Interaction,error:app_commands.AppCommandError):
         if isinstance(error, app_commands.CommandOnCooldown):
-            if error.retry_after > 60:
-                await interaction.response.send_message(f"try again in {round(error.retry_after/60)} mins", ephemeral=True)
+            if error.retry_after > 3600:
+                await interaction.response.send_message(f"try again in {round(error.retry_after/3600)} hours", ephemeral=True)
             else:
-                await interaction.response.send_message(f"try again in {round(error.retry_after)} secs", ephemeral=True)
+                if error.retry_after > 60:
+                    await interaction.response.send_message(f"try again in {round(error.retry_after/60)} mins", ephemeral=True)
+                else:
+                    await interaction.response.send_message(f"try again in {round(error.retry_after)} secs", ephemeral=True)
         else:
             print(error)
 
@@ -253,5 +256,11 @@ class Presents(commands.Cog):
         else:
             await interaction.response.send_message("you don't have enough coins to bet")
 
+    @app_commands.command(name="daily",description="get your daily monis")
+    @app_commands.checks.cooldown(1,3590)
+    async def daily(self,interaction:discord.Interaction):
+        db.add_items(interaction.user.id,"money",5)
+        await interaction.response.send_message("you got 5 monis")
+    
 async def setup(bot):
     await bot.add_cog(Presents(bot))

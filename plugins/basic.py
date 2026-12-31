@@ -89,5 +89,7 @@ class Basic(commands.Cog):
         embed.set_footer(text=f"{exp} messages in total")
         await interaction.response.send_message(embed=embed)
 
+    
+
 async def setup(bot):
     await bot.add_cog(Basic(bot))

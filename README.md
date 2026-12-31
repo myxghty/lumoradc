@@ -10,7 +10,7 @@ A Discord bot for server fun, games and moderation.
 1. Join the test server: [server](https://discord.gg/KEcuBbxmYe)
 2. Run `/drop` to drop a present instantly(once every 5 mins, but you can't claim it) or wait for one to fall on its own.
 3. Click Catch! before anyone else, then check `/leaderboard`.
-4. Try `/hat` on yourself or `/hat @someone`.
+4. Try `/hat` on yourself
 5. added  /open, /gift, /inventory, /leaderboard, /super-secret-command,/items
 
 
@@ -106,8 +106,15 @@ A plugin is real Python code running inside your bot, with access to its token a
 - `/warning`
 - `/clearwarn`
 - `/level`
+- `/daily`
 
 ---
+## Updates
+
+- added assests for hats
+- added different hand drawn hats
+- added /daily
+
 ## AI usage
 
 I used AI to help debug errors, understand certain concepts and explore possible ways to implement things. Most of the remaining research was done through Google searches and developer forums, especially Stack Overflow.
