@@ -29,6 +29,81 @@ excuses = [
     "your monis have gone to a better place. my pocket.",
 ]
 
+beats = {"rock": "scissors", "paper": "rock", "scissors": "paper"}
+
+class ChallengeView(discord.ui.View):
+    def __init__(self, challenger, opponent, bet):
+        super().__init__(timeout=60)
+        self.challenger = challenger
+        self.opponent = opponent
+        self.bet = bet
+    
+    @discord.ui.button(label="Accept",style=discord.ButtonStyle.green)
+    async def accept(self,interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id == self.opponent.id:
+            view = PickView(self.challenger, self.opponent, self.bet)
+            view.message = interaction.message
+            await interaction.response.edit_message(content="Opponent has accepted, Pick your pick!",view=view)
+            self.stop()
+        else:
+            await interaction.response.send_message("it is not your game",ephemeral=True)
+
+    @discord.ui.button(label="Decline",style=discord.ButtonStyle.red)
+    async def decline(self,interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id == self.opponent.id:
+            await interaction.response.edit_message(content="Opponent has declined",view=None)
+            self.stop()
+        else:
+            await interaction.response.send_message("it is not your game",ephemeral=True)
+
+class PickView(discord.ui.View):
+    def __init__(self, challenger, opponent, bet):
+        super().__init__(timeout=60)
+        self.challenger = challenger
+        self.opponent = opponent
+        self.bet = bet
+        self.picks = {}
+
+    async def on_timeout(self):
+        await self.message.edit(content="time's up, no monis lost", view=None)
+
+    async def picker(self,interaction:discord.Interaction,choice):
+        if interaction.user.id in (self.challenger.id, self.opponent.id):
+            if interaction.user.id not in self.picks:
+                self.picks[interaction.user.id]= choice
+                if len(self.picks) == 2:
+                    if self.picks[self.challenger.id] == self.picks[self.opponent.id]:
+                        await interaction.response.edit_message(content=f"{self.challenger.mention} has picked {self.picks[self.challenger.id]} and {self.opponent.mention} has picked {self.picks[self.opponent.id]}, it's a draw",view=None)
+                        self.stop()
+                    elif beats[self.picks[self.challenger.id]] == self.picks[self.opponent.id]:
+                        db.remove_items(self.opponent.id,"money",self.bet)
+                        db.add_items(self.challenger.id,"money",self.bet)
+                        await interaction.response.edit_message(content=f"{self.challenger.mention} has picked {self.picks[self.challenger.id]} and {self.opponent.mention} has picked {self.picks[self.opponent.id]}, {self.challenger.mention} wins",view=None)
+                        self.stop()
+                    else:
+                        db.remove_items(self.challenger.id,"money",self.bet)
+                        db.add_items(self.opponent.id,"money",self.bet)
+                        await interaction.response.edit_message(content=f"{self.challenger.mention} has picked {self.picks[self.challenger.id]} and {self.opponent.mention} has picked {self.picks[self.opponent.id]}, {self.opponent.mention} wins",view=None)
+                        self.stop()
+                else:
+                    await interaction.response.send_message("waiting for opponent to pick", ephemeral=True)
+            else:
+                await interaction.response.send_message("you've already chosen",ephemeral=True)
+        else:
+            await interaction.response.send_message("this is not your game",ephemeral=True)
+
+    @discord.ui.button(label="🪨", style=discord.ButtonStyle.grey)
+    async def rock(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.picker(interaction, "rock")
+
+    @discord.ui.button(label="📄", style=discord.ButtonStyle.grey)
+    async def paper(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.picker(interaction, "paper")
+
+    @discord.ui.button(label="✂️", style=discord.ButtonStyle.grey)
+    async def scissors(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.picker(interaction, "scissors")
+
 class CatchView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=30)
@@ -260,7 +335,7 @@ class Presents(commands.Cog):
             await interaction.response.send_message("you don't have enough coins to bet")
 
     @app_commands.command(name="daily",description="get your daily monis")
-    @app_commands.checks.cooldown(1,3590)
+    @app_commands.checks.cooldown(1,3600*24-20)
     async def daily(self,interaction:discord.Interaction):
         db.add_items(interaction.user.id,"money",5)
         await interaction.response.send_message("you got 5 monis")
@@ -286,6 +361,16 @@ class Presents(commands.Cog):
             await interaction.response.send_message("Claimed! you earned a 2027_hat and 27 monis, Happy new year<3")
         else:
             await interaction.response.send_message("This reward was already claimed",ephemeral=True)
+        
+    @app_commands.command(name="rps",description="play rock paper scissor with someone")
+    async def rps(self,interaction:discord.Interaction,user:discord.Member,amount:app_commands.Range[int,1]):
+        if interaction.user.id != user.id and user.id != self.bot.user.id:
+            if amount > db.fetch_item_quan(interaction.user.id,"money") or amount > db.fetch_item_quan(user.id,"money"):
+                await interaction.response.send_message("Either of the player does not have enough monis",ephemeral=True)
+            else:
+               await interaction.response.send_message(f"{user.mention} has been challenged by {interaction.user.mention} for {amount} monis on rps, does {user.mention} agree to this?", view=ChallengeView(interaction.user, user, amount))
+        else:
+            await interaction.response.send_message("can't challenge yourself or me", ephemeral=True)
 
 async def setup(bot):
     await bot.add_cog(Presents(bot))

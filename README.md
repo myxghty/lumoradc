@@ -107,6 +107,7 @@ A plugin is real Python code running inside your bot, with access to its token a
 - `/clearwarn`
 - `/level`
 - `/daily`
+- `rps`
 
 ---
 ## Updates
@@ -117,6 +118,8 @@ A plugin is real Python code running inside your bot, with access to its token a
 - added /pay
 - added new year claim (1 per person)
 - added stats for nerds
+- added commentary
+- added working rps with buttons
 
 ## AI usage
 
