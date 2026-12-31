@@ -276,6 +276,16 @@ class Presents(commands.Cog):
                 await interaction.response.send_message(f"successfully sent {user} {amount} monis")
         else:
             await interaction.response.send_message("can't send money to yourself or me", ephemeral=True)
+    
+    @app_commands.command(name="claim",description="claim your new year gift")
+    async def claim(self,interaction:discord.Interaction):
+        a = db.fetch_item(interaction.user.id,"2027_hat")
+        if a == 0:
+            db.add_items(interaction.user.id,"2027_hat",1)
+            db.add_items(interaction.user.id,"money",27)
+            await interaction.response.send_message("Claimed! you earned a 2027_hat and 27 monis, Happy new year<3")
+        else:
+            await interaction.response.send_message("This reward was already claimed",ephemeral=True)
 
 async def setup(bot):
     await bot.add_cog(Presents(bot))

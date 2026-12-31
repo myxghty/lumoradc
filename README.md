@@ -114,6 +114,9 @@ A plugin is real Python code running inside your bot, with access to its token a
 - added assests for hats
 - added different hand drawn hats
 - added /daily
+- added /pay
+- added new year claim (1 per person)
+- added stats for nerds
 
 ## AI usage
 

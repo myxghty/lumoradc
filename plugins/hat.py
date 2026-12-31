@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 import io
 import db
 
-hats = {"santa":"santa.png","top hat":"top_hat.png","antelers cap":"antler_hat.png","golden hat":"golden_hat.png"}
+hats = {"santa":"santa.png","top hat":"top_hat.png","antelers cap":"antler_hat.png","golden hat":"golden_hat.png","2027_hat":"hat_2027.png"}
 
 class Hat(commands.Cog):
     def __init__(self, bot):
