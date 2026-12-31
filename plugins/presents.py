@@ -169,16 +169,19 @@ class Presents(commands.Cog):
     @app_commands.command(name="sell",description="sell your stuff")    
     async def sell(self,interaction:discord.Interaction, item:str, amount:app_commands.Range[int, 1]):
         a = db.fetch_item(interaction.user.id, item)
-        if a:
-            a=db.fetch_item_quan(interaction.user.id,item)
-            if a<amount:
-                await interaction.response.send_message("Not enough items in inventory",ephemeral=True)
+        if item in shop_items:
+            if a:
+                a=db.fetch_item_quan(interaction.user.id,item)
+                if a<amount:
+                    await interaction.response.send_message("Not enough items in inventory",ephemeral=True)
+                else:
+                    db.remove_items(interaction.user.id,item,amount)
+                    db.add_items(interaction.user.id,"money",(shop_items[item]//2)*amount)
+                    await interaction.response.send_message(f"succesfully sold {amount} {item}")
             else:
-                db.remove_items(interaction.user.id,item,amount)
-                db.add_items(interaction.user.id,"money",(shop_items[item]//2)*amount)
-                await interaction.response.send_message(f"succesfully sold {amount} {item}")
+                await interaction.response.send_message("item not found in inventory",ephemeral=True)
         else:
-            await interaction.response.send_message("item not found in inventory",ephemeral=True)
+            await interaction.response.send_message(f"cannot sell {item}",ephemeral=True)
 
     @app_commands.command(name="shop",description="somewhere to use your monis")
     async def shop(self,interaction:discord.Interaction):
