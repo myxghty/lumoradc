@@ -12,6 +12,7 @@ class Hat(commands.Cog):
         self.bot = bot
 
     @app_commands.command(name="hat", description="Make your avatar wear a christmas hat")
+    @app_commands.choices(item=[app_commands.Choice(name=h, value=h) for h in hats])
     async def hat(self, interaction: discord.Interaction, item:str="santa"):
         target = interaction.user
         if item in hats:

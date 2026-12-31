@@ -265,5 +265,17 @@ class Presents(commands.Cog):
         db.add_items(interaction.user.id,"money",5)
         await interaction.response.send_message("you got 5 monis")
     
+    @app_commands.command(name="pay",description="pay someone monis")
+    async def pay(self, interaction:discord.Interaction, user:discord.Member, amount:app_commands.Range[int,1]):
+        if interaction.user.id != user.id or user.id != self.bot.user.id:
+            if amount > db.fetch_item_quan(interaction.user.id,"money"):
+                await interaction.response.send_message("you don't have enough money to send",ephemeral=True)
+            else:
+                db.add_items(user.id,"money",amount)
+                db.remove_items(interaction.user.id,"money",amount)
+                await interaction.response.send_message(f"successfully sent {user} {amount} monis")
+        else:
+            await interaction.response.send_message("can't send money to yourself or me", ephemeral=True)
+
 async def setup(bot):
     await bot.add_cog(Presents(bot))
